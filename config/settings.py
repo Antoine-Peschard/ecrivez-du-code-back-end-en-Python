@@ -1,6 +1,7 @@
 """Réglages Django du projet Hamac (environnement de développement)."""
 
 from pathlib import Path
+import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -83,3 +84,8 @@ LOGGING = {
         },
     },
 }
+
+
+HAMAC_FIXED_TERM_DAYS_PER_FULL_MONTH = float(
+    os.environ.get("HAMAC_FIXED_TERM_DAYS_PER_FULL_MONTH", "2.08")
+)

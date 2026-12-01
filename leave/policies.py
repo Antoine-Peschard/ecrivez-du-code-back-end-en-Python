@@ -45,6 +45,9 @@ class ApprenticeshipPolicy:
 
 class LeavePolicyResolver:
     def __init__(self, policies: Mapping[ContractType, LeaveEntitlementPolicy]) -> None:
+        missing = set(ContractType) - set(policies)
+        if missing:
+            raise ValueError(f"No leave policy for: {', '.join(sorted(missing))}")
         self._policies = dict(policies)
 
     def policy_for(self, contract_type: ContractType) -> LeaveEntitlementPolicy:

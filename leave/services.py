@@ -6,6 +6,8 @@ from typing import Protocol
 from .models import Employee, LeaveRequest
 from .policies import ContractType, LeavePolicyResolver
 
+from django.db import transaction
+
 
 class ApprovalResult(Enum):
     APPROVED = auto()
@@ -34,12 +36,16 @@ class LeaveService:
             return None
         return self._compute_balance(employee)
 
+
+    @transaction.atomic
     def approve(self, request_id: int) -> ApprovalResult:
-        # Filtrage en Python conservé : il sera confié à la base au chapitre 4.
-        matching = [r for r in LeaveRequest.objects.all() if r.id == request_id]
-        if not matching:
+        leave_request = (
+        LeaveRequest.objects
+        .filter(pk=request_id)
+        .first()
+    )
+        if leave_request is None:
             return ApprovalResult.NOT_FOUND
-        leave_request = matching[0]
         employee = leave_request.employee
 
         if self._compute_balance(employee) < leave_request.working_days:
