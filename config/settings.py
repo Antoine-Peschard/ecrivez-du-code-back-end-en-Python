@@ -69,3 +69,17 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # En développement, les e-mails sont affichés dans la console au lieu d'être envoyés.
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 DEFAULT_FROM_EMAIL = "hamac@example.com"
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {"class": "logging.StreamHandler"},
+    },
+    "loggers": {
+        "django.db.backends": {
+            "handlers": ["console"],
+            "level": "DEBUG",
+        },
+    },
+}
