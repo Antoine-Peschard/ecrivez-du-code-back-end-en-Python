@@ -2,19 +2,24 @@ import math
 from typing import assert_never
 
 from django.http import JsonResponse
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+
 from .composition import build_leave_service
+from .serializers import BalanceSerializer
 from .services import ApprovalResult
 
 
+@api_view(["GET"])
 def balance(request):
-    # Contrat de l’API inchangé jusqu’au chapitre 5.
-    employee_id = request.GET.get("employeeId", "")
+    employee_id = request.query_params.get("employeeId", "")
     result = None
     if employee_id.isdigit():
         result = build_leave_service().get_balance(int(employee_id))
     if result is None:
-        return JsonResponse({"error": "Employee not found"})
-    return JsonResponse({"employeeId": int(employee_id), "balance": result})
+        return Response({"error": "Employee not found"})
+    data = {"employee_id": int(employee_id), "balance": result}
+    return Response(BalanceSerializer(data).data)
 
 
 def approve(request):
