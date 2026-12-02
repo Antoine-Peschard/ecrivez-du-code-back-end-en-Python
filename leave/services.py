@@ -4,6 +4,8 @@ from datetime import date, timedelta
 from enum import Enum, auto
 from typing import Protocol
 
+from django.db.models import QuerySet
+
 from .models import Employee, LeaveRequest, LeaveStatus
 from .policies import ContractType, LeavePolicyResolver
 
@@ -59,8 +61,11 @@ class LeaveService:
         return leave_request
 
 
-    def get_requests(self) -> list[LeaveRequest]:
-        return list(LeaveRequest.objects.select_related("employee").order_by("id"))
+    def get_requests(self, status: str | None = None) -> QuerySet[LeaveRequest]:
+        leave_requests = LeaveRequest.objects.order_by("start_date")
+        if status is not None:
+            leave_requests = leave_requests.filter(status=status)
+        return leave_requests
 
 
     @transaction.atomic

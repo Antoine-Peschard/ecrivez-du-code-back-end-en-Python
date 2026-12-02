@@ -156,3 +156,13 @@ def test_create_for_unknown_employee(demo_data):
 
     assert service.create(999, date(2026, 11, 9), date(2026, 11, 13)) is None
     assert LeaveRequest.objects.count() == 8
+
+
+@pytest.mark.django_db
+def test_get_requests_filters_by_status(demo_data):
+    service = LeaveService(build_policy_resolver(), FakeNotifier())
+
+    pending = service.get_requests(status=LeaveStatus.PENDING)
+
+    assert len(pending) == 4
+    assert all(r.status == LeaveStatus.PENDING for r in pending)
