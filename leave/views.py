@@ -34,5 +34,7 @@ def approve(request):
             return JsonResponse({"status": "Refused", "message": "Insufficient balance"})
         case ApprovalResult.NOT_FOUND:
             return JsonResponse({"error": "Leave request not found"})
+        case ApprovalResult.ALREADY_PROCESSED:
+            return JsonResponse({"status": "Leave request already processed"})
         case unreachable:
             assert_never(unreachable)

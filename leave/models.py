@@ -1,6 +1,12 @@
 from django.db import models
 
 
+class LeaveStatus(models.TextChoices):
+    PENDING = "Pending", "Pending"
+    APPROVED = "Approved", "Approved"
+    REFUSED = "Refused", "Refused"
+
+
 class Employee(models.Model):
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
@@ -16,4 +22,4 @@ class LeaveRequest(models.Model):
     start_date = models.DateField()
     end_date = models.DateField()
     working_days = models.PositiveIntegerField()
-    status = models.CharField(max_length=20, default="Pending")
+    status = models.CharField(max_length=20, choices=LeaveStatus.choices, default=LeaveStatus.PENDING,)
